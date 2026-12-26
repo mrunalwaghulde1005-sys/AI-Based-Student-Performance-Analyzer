@@ -46,18 +46,44 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
 
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": "admin123",
-    "database": "student_performance_db",
+    "host": os.getenv("HOST"),
+    "port": int(os.getenv("PORT", "4000")),
+    "user": os.getenv("USER"),
+    "password": os.getenv("PASSWORD"),
+    "database": os.getenv("DATABASE"),
+    "ssl_ca": os.path.join(
+        app.root_path,
+        os.getenv("SSL_CA", "ca.pem")
+    ),
+    "ssl_verify_cert": True,
+    "ssl_verify_identity": True,
+    "connection_timeout": 15,
 }
 
 
 def get_db_connection():
     try:
-        return mysql.connector.connect(**DB_CONFIG)
-    except mysql.connector.Error as error:
-        print(f"Error connecting to MySQL: {error}")
+        required_vars = ["host", "user", "password", "database"]
+
+        for key in required_vars:
+            if not DB_CONFIG.get(key):
+                raise ValueError(
+                    f"Missing database configuration: {key}"
+                )
+
+        ca_path = DB_CONFIG["ssl_ca"]
+
+        if not os.path.isfile(ca_path):
+            raise FileNotFoundError(
+                f"CA certificate not found: {ca_path}"
+            )
+
+        connection = mysql.connector.connect(**DB_CONFIG)
+        print("TiDB Cloud database connected successfully!")
+        return connection
+
+    except Exception as error:
+        print(f"Database connection failed: {error}")
         return None
 
 
