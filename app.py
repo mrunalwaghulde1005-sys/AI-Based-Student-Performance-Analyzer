@@ -57,6 +57,7 @@ DB_CONFIG = {
     ),
     "ssl_verify_cert": True,
     "ssl_verify_identity": True,
+    "use_pure": True,
     "connection_timeout": 15,
 }
 
