@@ -396,6 +396,10 @@ def register():
         password = request.form.get('password')
         role = request.form.get('role')
         name = request.form.get('name')
+
+        if role not in ('student', 'teacher', 'admin'):
+            flash('Please select a valid role.', 'danger')
+            return redirect(url_for('register'))
         
         # Additional fields based on role
         if role == 'student':
